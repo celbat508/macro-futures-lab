@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Futures Lab</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0b0f1a;color:white;margin:0}
+header{padding:30px;text-align:center;background:#111a2e}
+h1{margin:0}
+section{padding:40px;max-width:1000px;margin:auto}
+.card{background:#141f38;padding:25px;border-radius:10px;margin-top:20px}
+input,select,textarea{width:100%;padding:12px;margin-top:8px;border-radius:6px;border:none}
+button{background:#00ffa6;border:none;padding:12px 20px;border-radius:6px;font-weight:bold;cursor:pointer;margin-top:10px}
+.hidden{display:none}
+.table{width:100%;border-collapse:collapse;margin-top:10px}
+.table th,.table td{border:1px solid #2a365a;padding:10px;text-align:left}
+.badge{padding:4px 8px;border-radius:4px}
+.pending{background:orange}
+.paid{background:#00ffa6;color:black}
+.notice{background:#0f1729;padding:15px;border-radius:8px;margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Macro Futures Lab</h1>
+<p>Private Crypto Trading Community</p>
+</header>
+
+<section id="landing">
+<div class="card">
+<h2>Join Community</h2>
+<p>Exclusive crypto community for education, discussion, and market analysis.</p>
+<p><b>Membership Fee: 110 USDT</b></p>
+<button onclick="showRegister()">Register</button>
+<button onclick="showLogin()">Member Login</button>
+</div>
+</section>
+
+<section id="register" class="hidden">
+<div class="card">
+<h2>Registration Form</h2>
+
+<div class="notice">
+<b>DISCLAIMER</b><br><br>
+• Semua informasi yang dibagikan dalam komunitas ini bersifat edukatif dan bukan merupakan saran keuangan.<br>
+• Kami tidak memiliki afiliasi dengan token/coin tertentu dan tidak melakukan promosi terselubung.<br>
+• Investasi dan trading cryptocurrency mengandung risiko tinggi dan Anda dapat kehilangan seluruh dana.<br>
+• Semua keputusan investasi adalah tanggung jawab pribadi masing‑masing anggota.<br>
+• Moderator dan tim tidak bertanggung jawab atas kerugian akibat mengikuti sinyal atau analisa komunitas.<br>
+• Kami tidak memberikan jaminan profit dalam bentuk apapun.<br>
+• Gunakan hanya dana dingin (uang yang rela hilang) untuk investasi crypto.<br><br>
+<b>"Kendalikan risiko, lindungi modal, dan pahami bahwa Anda adalah pilot utama dalam perjalanan trading Anda."</b>
+</div>
+
+<div class="notice">
+<b>Pembayaran Membership</b><br><br>
+Network : <b>TRON (TRX20)</b><br>
+Address : <b>TWuCqBXzmo5Qs3fZuysAXfEK4uA7AENatq</b><br>
+Amount : <b>110 USDT</b><br><br>
+Note:<br>
+1. Pastikan network dan address benar sebelum transfer.<br>
+2. Transfer harus dalam bentuk USDT.<br>
+</div>
+
+<form id="registerForm">
+<label>Nama Lengkap</label>
+<input id="name" required>
+
+<label>No HP</label>
+<input id="phone" required>
+
+<label>Email (pastikan email aktif)</label>
+<input id="email" required>
+
+<label>Discord ID</label>
+<input id="discord" required>
+
+<label>Upload Bukti Transfer</label>
+<input type="file" id="proof" accept="image/*,application/pdf">
+
+<label>Masukkan TXID Transaksi</label>
+<input id="txid" placeholder="Copy TXID transaksi disini" required>
+
+<button type="submit">Submit Registration</button>
+</form>
+</div>
+</section>
+
+<section id="login" class="hidden">
+<div class="card">
+<h2>Member Login</h2>
+<input id="loginEmail" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Member Dashboard</h2>
+<p id="memberName"></p>
+<p>Membership Status: <span id="status"></span></p>
+
+<h3>Community Access</h3>
+<ul>
+<li>Private Discord access</li>
+<li>Market analysis</li>
+<li>Macro updates</li>
+<li>Trading discussion</li>
+</ul>
+
+<button onclick="logout()">Logout</button>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card">
+<h2>Admin Panel</h2>
+<p>Verify member payments</p>
+<table class="table" id="memberTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Discord</th>
+<th>TXID</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+
+<script>
+let members = JSON.parse(localStorage.getItem("members")||"[]")
+
+function save(){
+localStorage.setItem("members",JSON.stringify(members))
+}
+
+function showRegister(){
+document.getElementById("landing").classList.add("hidden")
+document.getElementById("register").classList.remove("hidden")
+}
+
+function showLogin(){
+document.getElementById("landing").classList.add("hidden")
+document.getElementById("login").classList.remove("hidden")
+}
+
+let lastSubmit=0
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+e.preventDefault()
+
+if(Date.now()-lastSubmit<10000){
+alert("Please wait before submitting again")
+return
+}
+
+lastSubmit=Date.now()
+
+let member={
+name:name.value,
+phone:phone.value,
+email:email.value,
+discord:discord.value,
+txid:txid.value,
+status:"pending"
+}
+
+members.push(member)
+save()
+
+alert("Registration submitted. Waiting admin payment verification.")
+location.reload()
+})
+
+function login(){
+let email=loginEmail.value
+let pass=loginPassword.value
+
+let user=members.find(m=>m.email===email)
+
+if(!user){
+alert("Member not found")
+return
+}
+
+if(email==="admin@admin.com"){
+showAdmin()
+return
+}
+
+showDashboard(user)
+}
+
+function showDashboard(user){
+document.getElementById("login").classList.add("hidden")
+document.getElementById("dashboard").classList.remove("hidden")
+memberName.innerText="Welcome "+user.name
+status.innerHTML=`<span class='badge ${user.status}'>${user.status}</span>`
+}
+
+function showAdmin(){
+document.getElementById("login").classList.add("hidden")
+document.getElementById("admin").classList.remove("hidden")
+
+let tbody=document.querySelector("#memberTable tbody")
+tbody.innerHTML=""
+
+members.forEach((m,i)=>{
+let row=`
+<tr>
+<td>${m.name}</td>
+<td>${m.email}</td>
+<td>${m.phone}</td>
+<td>${m.discord}</td>
+<td>${m.txid}</td>
+<td><span class='badge ${m.status}'>${m.status}</span></td>
+<td><button onclick='verify(${i})'>Verify</button></td>
+</tr>`
+
+tbody.innerHTML+=row
+})
+}
+
+function verify(i){
+members[i].status="paid"
+save()
+showAdmin()
+}
+
+function logout(){
+location.reload()
+}
+</script>
+
+</body>
+</html>
